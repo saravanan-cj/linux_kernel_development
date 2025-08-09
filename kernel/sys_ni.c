@@ -181,3 +181,6 @@ cond_syscall(sys_eventfd2);
 
 /* performance counters: */
 cond_syscall(sys_perf_event_open);
+
+/*Saravanan SYSCALL*/
+cond_syscall(sys_cj);

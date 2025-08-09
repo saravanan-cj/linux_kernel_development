@@ -1687,3 +1687,18 @@ int orderly_poweroff(bool force)
 	return ret;
 }
 EXPORT_SYMBOL_GPL(orderly_poweroff);
+
+int hello_cj_cnt=1;
+asmlinkage long sys_cj(int *i)
+{
+       int ret;
+       printk(KERN_INFO "Hello_Cj!!, We are in Kernel Mode. hello_cj_cnt=%d before modifying\n", hello_cj_cnt);
+       hello_cj_cnt *= 2 ;
+       ret = copy_to_user(i, &hello_cj_cnt, sizeof(int));
+       if (ret > 0) {
+               printk(KERN_INFO "Hello_Cj!!, Print the user-space value after copy_to_user *i=%d after modifying hello_cj_cnt=%d\n", *i, hello_cj_cnt);
+               return i;
+       }
+
+       return 0;
+}
