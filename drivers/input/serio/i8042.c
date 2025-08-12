@@ -24,6 +24,7 @@
 #include <linux/slab.h>
 
 #include <asm/io.h>
+#include "cj_top_half_interrupt_handler.h"
 
 MODULE_AUTHOR("Vojtech Pavlik <vojtech@suse.cz>");
 MODULE_DESCRIPTION("i8042 keyboard and mouse controller driver");
@@ -1366,6 +1367,11 @@ static int __init i8042_setup_kbd(void)
 
 	error = request_irq(I8042_KBD_IRQ, i8042_interrupt, IRQF_SHARED,
 			    "i8042", i8042_platform_device);
+
+	error = request_irq(I8042_KBD_IRQ, cj_top_half_irq_handler, IRQF_SHARED,
+				"cj_top_half_interrupt_Handler", i8042_platform_device);
+	printk(KERN_INFO"CJ_TOP_HALF_IRQ Initialization func=%s error=%d",__func__, error);
+
 	if (error)
 		goto err_free_port;
 
