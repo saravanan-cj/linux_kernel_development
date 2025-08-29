@@ -528,6 +528,8 @@ static irqreturn_t i8042_interrupt(int irq, void *dev_id)
 	if (likely(port->exists && !filtered))
 		serio_interrupt(serio, data, dfl);
 
+	raise_softirq(CJ_DEBUG_SOFTIRQ);
+
  out:
 	return IRQ_RETVAL(ret);
 }

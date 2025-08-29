@@ -396,6 +396,19 @@ void __tasklet_hi_schedule_first(struct tasklet_struct *t)
 
 EXPORT_SYMBOL(__tasklet_hi_schedule_first);
 
+static void cj_debug_softirq_action(struct softirq_action *a)
+{
+	int i = 0;
+	if(in_interrupt())
+	{
+		printk(KERN_INFO"CJ_Debug Softirq Handler func=%s\n",__func__);
+		for (i = 0; i < 5; i++) {
+			printk(KERN_INFO"Count Down start from %d\n", i);
+		}
+		printk(KERN_INFO"CJ_Debug Softirq Handler Completes\n");
+	}
+}
+
 static void tasklet_action(struct softirq_action *a)
 {
 	struct tasklet_struct *list;
@@ -687,7 +700,7 @@ void __init softirq_init(void)
 	}
 
 	register_hotcpu_notifier(&remote_softirq_cpu_notifier);
-
+	open_softirq(CJ_DEBUG_SOFTIRQ, cj_debug_softirq_action);
 	open_softirq(TASKLET_SOFTIRQ, tasklet_action);
 	open_softirq(HI_SOFTIRQ, tasklet_hi_action);
 }
