@@ -88,6 +88,20 @@ static bool i8042_bypass_aux_irq_test;
 
 #include "i8042.h"
 
+struct workqueue_struct *cj_wq;
+
+void cj_workqueue_handler(struct work_struct *work)
+{
+	int i;
+	printk(KERN_INFO"CJ Workqueue Handler func=%s\n",__func__);
+	for (i = 5; i > 0; i--) {
+		printk(KERN_INFO"Count Down start from %d\n", i);
+	}
+	printk(KERN_INFO"CJ Workqueue Handler Completes\n");
+}
+
+static DECLARE_WORK(cj_workqueue, cj_workqueue_handler);
+
 /*
  * i8042_lock protects serialization between i8042_command and
  * the interrupt handler.
@@ -527,6 +541,8 @@ static irqreturn_t i8042_interrupt(int irq, void *dev_id)
 
 	if (likely(port->exists && !filtered))
 		serio_interrupt(serio, data, dfl);
+
+	queue_work(cj_wq, &cj_workqueue);
 
  out:
 	return IRQ_RETVAL(ret);
@@ -1360,6 +1376,10 @@ static int __init i8042_setup_kbd(void)
 {
 	int error;
 
+	cj_wq = create_workqueue("cj_bh_workqueue_thread");
+	if (!cj_wq)
+		return error;
+
 	error = i8042_create_kbd_port();
 	if (error)
 		return error;
@@ -1486,6 +1506,8 @@ static void __exit i8042_exit(void)
 	platform_driver_unregister(&i8042_driver);
 	platform_device_unregister(i8042_platform_device);
 	i8042_platform_exit();
+
+	flush_workqueue(cj_wq);
 
 	panic_blink = NULL;
 }
