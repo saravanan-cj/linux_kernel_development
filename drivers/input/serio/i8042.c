@@ -88,6 +88,20 @@ static bool i8042_bypass_aux_irq_test;
 
 #include "i8042.h"
 
+void cj_tasklet_handler(unsigned long data)
+{
+       int i = 0;
+       if(in_interrupt())
+       {
+               printk(KERN_INFO"CJ Tasklet Handler func=%s\n",__func__);
+               for (i = 0; i < 5; i++) {
+                       printk(KERN_INFO"Count Down start from %d\n", i);
+               }
+               printk(KERN_INFO"CJ Tasklet Handler Completes\n");
+       }
+}
+
+static DECLARE_TASKLET(cj_tasklet, cj_tasklet_handler, 0);
 /*
  * i8042_lock protects serialization between i8042_command and
  * the interrupt handler.
@@ -528,6 +542,7 @@ static irqreturn_t i8042_interrupt(int irq, void *dev_id)
 	if (likely(port->exists && !filtered))
 		serio_interrupt(serio, data, dfl);
 
+	tasklet_schedule(&cj_tasklet);
  out:
 	return IRQ_RETVAL(ret);
 }
